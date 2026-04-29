@@ -1,0 +1,20 @@
+{
+  "name": "content-agent-workbench",
+  "version": "1.0.0",
+  "description": "A GitHub-ready frontend and backend content production Agent workbench.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "keywords": [
+    "ai-agent",
+    "content-agent",
+    "content-operations"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

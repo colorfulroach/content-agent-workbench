@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="内容生产 Agent 工作台，支持选题分析、初稿生成、多平台改写、标题优化、审校和排期。"
+    />
+    <title>内容生产 Agent 工作台</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="control-panel">
+        <div class="brand-block">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <p class="eyebrow">Content Agent</p>
+            <h1>内容生产工作台</h1>
+          </div>
+        </div>
+
+        <form id="agent-form" class="agent-form">
+          <label>
+            <span>品牌名称</span>
+            <input name="brandName" autocomplete="off" />
+          </label>
+
+          <label class="wide-field">
+            <span>品牌定位</span>
+            <textarea name="positioning" rows="4"></textarea>
+          </label>
+
+          <label>
+            <span>目标人群</span>
+            <input name="audience" />
+          </label>
+
+          <label>
+            <span>产品 / 项目</span>
+            <input name="product" />
+          </label>
+
+          <label>
+            <span>本次目标</span>
+            <input name="goal" />
+          </label>
+
+          <label class="wide-field">
+            <span>核心痛点</span>
+            <textarea name="painPoints" rows="3"></textarea>
+          </label>
+
+          <label class="wide-field">
+            <span>历史高表现内容</span>
+            <textarea name="history" rows="5"></textarea>
+          </label>
+
+          <label class="wide-field">
+            <span>可引用事实依据</span>
+            <textarea name="sourceFacts" rows="4"></textarea>
+          </label>
+
+          <label>
+            <span>语气要求</span>
+            <input name="tone" />
+          </label>
+
+          <label>
+            <span>发布节奏</span>
+            <input name="cadence" />
+          </label>
+
+          <fieldset>
+            <legend>目标平台</legend>
+            <label class="check-line">
+              <input type="checkbox" name="platforms" value="xiaohongshu" />
+              <span>小红书</span>
+            </label>
+            <label class="check-line">
+              <input type="checkbox" name="platforms" value="wechat" />
+              <span>公众号</span>
+            </label>
+            <label class="check-line">
+              <input type="checkbox" name="platforms" value="product" />
+              <span>商品详情页</span>
+            </label>
+            <label class="check-line">
+              <input type="checkbox" name="platforms" value="video" />
+              <span>短视频脚本</span>
+            </label>
+          </fieldset>
+
+          <label>
+            <span>生成模式</span>
+            <select name="provider">
+              <option value="local">本地 Agent 链路</option>
+              <option value="openai">模型增强</option>
+            </select>
+          </label>
+
+          <div class="form-actions">
+            <button class="secondary-button" id="load-template" type="button">载入示例</button>
+            <button class="primary-button" id="run-agent" type="submit">运行 Agent</button>
+          </div>
+        </form>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Topic · Draft · Rewrite · Review · Schedule</p>
+            <h2>从输入到发布建议的完整内容链路</h2>
+          </div>
+          <div class="run-status" id="run-status">
+            <span class="status-dot"></span>
+            <span>待运行</span>
+          </div>
+        </header>
+
+        <section class="pipeline" aria-label="Agent 链路">
+          <div class="pipeline-step is-idle" data-step="topic">
+            <strong>选题 Agent</strong>
+            <span>分析定位与历史内容</span>
+          </div>
+          <div class="pipeline-step is-idle" data-step="draft">
+            <strong>初稿 Agent</strong>
+            <span>生成结构化初稿</span>
+          </div>
+          <div class="pipeline-step is-idle" data-step="rewrite">
+            <strong>改写 Agent</strong>
+            <span>输出平台版本</span>
+          </div>
+          <div class="pipeline-step is-idle" data-step="review">
+            <strong>审校 Agent</strong>
+            <span>检查事实与语气</span>
+          </div>
+          <div class="pipeline-step is-idle" data-step="schedule">
+            <strong>排期 Agent</strong>
+            <span>给出发布建议</span>
+          </div>
+        </section>
+
+        <section class="empty-state" id="empty-state">
+          <div class="orbital-visual" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <p>填入项目资料后运行链路，结果会在这里生成。</p>
+        </section>
+
+        <section class="result-board is-hidden" id="result-board">
+          <div class="board-toolbar">
+            <div>
+              <p class="eyebrow" id="result-mode">生成结果</p>
+              <h3 id="result-title">Agent 输出</h3>
+            </div>
+            <button class="secondary-button" id="copy-export" type="button">复制完整结果</button>
+          </div>
+
+          <div class="metrics-row">
+            <div>
+              <span>选题数</span>
+              <strong id="metric-topics">0</strong>
+            </div>
+            <div>
+              <span>平台版本</span>
+              <strong id="metric-platforms">0</strong>
+            </div>
+            <div>
+              <span>审校评分</span>
+              <strong id="metric-review">0</strong>
+            </div>
+          </div>
+
+          <div class="output-grid">
+            <article class="panel topic-panel">
+              <div class="panel-heading">
+                <p class="eyebrow">一、选题池</p>
+                <h3>推荐方向</h3>
+              </div>
+              <div id="topics"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <p class="eyebrow">二、初稿</p>
+                <h3 id="draft-title"></h3>
+              </div>
+              <div id="draft"></div>
+            </article>
+
+            <article class="panel wide-panel">
+              <div class="panel-heading">
+                <p class="eyebrow">三、多平台改写</p>
+                <h3>平台版本</h3>
+              </div>
+              <div class="rewrite-grid" id="rewrites"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <p class="eyebrow">四、标题优化</p>
+                <h3>标题备选</h3>
+              </div>
+              <div id="titles"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <p class="eyebrow">五、审校闭环</p>
+                <h3 id="review-status"></h3>
+              </div>
+              <div id="review"></div>
+            </article>
+
+            <article class="panel wide-panel">
+              <div class="panel-heading">
+                <p class="eyebrow">六、排期建议</p>
+                <h3>发布安排</h3>
+              </div>
+              <div class="schedule-list" id="schedule"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>
